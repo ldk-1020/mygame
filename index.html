@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRO LEAGUE · 电竞职业高手榜</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0a0e17;
+    --card: #111725;
+    --line: #1f2942;
+    --cyan: #00e5ff;
+    --purple: #7c4dff;
+    --gold: #ffd54a;
+    --txt: #e8eef7;
+    --sub: #8a97b1;
+  }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--txt); line-height: 1.6;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* 导航 */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,14,23,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 6%; display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo { font-size: 20px; font-weight: 800; letter-spacing: 1px;
+    background: linear-gradient(90deg,var(--cyan),var(--purple));
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .logo small { font-size: 11px; color: var(--sub); font-weight: 400; margin-left: 6px; }
+  nav a { margin-left: 22px; color: var(--sub); font-size: 14px; transition: .2s; }
+  nav a:hover { color: var(--cyan); }
+
+  /* 横幅 */
+  .hero {
+    padding: 70px 6% 50px; text-align: center;
+    background: radial-gradient(circle at 50% -10%, #00e5ff18, transparent 55%),
+                radial-gradient(circle at 80% 20%, #7c4dff18, transparent 45%);
+  }
+  .hero .badge {
+    display: inline-block; font-size: 12px; letter-spacing: 2px;
+    color: var(--cyan); border: 1px solid var(--line); border-radius: 20px;
+    padding: 4px 14px; margin-bottom: 18px;
+  }
+  .hero h1 { font-size: 44px; font-weight: 800; margin-bottom: 14px; }
+  .hero h1 .hl {
+    background: linear-gradient(90deg,var(--cyan),var(--gold));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p { color: var(--sub); max-width: 580px; margin: 0 auto; }
+
+  /* 区块 */
+  section { padding: 44px 6%; max-width: 1160px; margin: 0 auto; }
+  .sec-title { font-size: 22px; font-weight: 700; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 10px; }
+  .sec-title::before { content: ""; width: 4px; height: 20px;
+    background: linear-gradient(var(--cyan),var(--purple)); border-radius: 2px; }
+  .sec-sub { color: var(--sub); font-size: 13px; margin-bottom: 22px; }
+
+  /* 数据切换标签 */
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab {
+    padding: 6px 16px; border-radius: 8px; font-size: 13px; cursor: pointer;
+    background: var(--card); border: 1px solid var(--line); color: var(--sub); transition: .2s;
+  }
+  .tab.active { background: linear-gradient(90deg,var(--cyan),var(--purple)); color: #0a0e17; font-weight: 700; border: none; }
+
+  /* 排行榜 */
+  .board { display: none; }
+  .board.active { display: block; }
+  .row {
+    display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 14px;
+    padding: 12px 16px; border-bottom: 1px solid var(--line); transition: .2s;
+  }
+  .row:hover { background: #161d2e; }
+  .rank { font-size: 20px; font-weight: 800; text-align: center; color: var(--sub); }
+  .rank.g1 { color: var(--gold); } .rank.g2 { color: #cfd8e3; } .rank.g3 { color: #e09f5b; }
+  .pname { font-size: 15px; font-weight: 600; }
+  .pmeta { font-size: 12px; color: var(--sub); margin-top: 2px; }
+  .pos { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 4px;
+    background: #00e5ff1a; color: var(--cyan); margin-left: 6px; }
+  .score { font-size: 16px; font-weight: 700; color: var(--cyan); }
+  .score small { font-size: 11px; color: var(--sub); font-weight: 400; }
+
+  /* 赛程 */
+  .matches { display: grid; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); gap: 14px; }
+  .match { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .match .date { font-size: 12px; color: var(--sub); margin-bottom: 10px; }
+  .match .vs { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
+  .match .vs b { flex: 1; text-align: center; }
+  .match .vs .sc { color: var(--gold); font-weight: 800; margin: 0 8px; }
+  .match .live { display:inline-block; font-size:11px; color:#ff5252; border:1px solid #ff525255;
+    border-radius:4px; padding:1px 6px; margin-top:10px; }
+  .match .done { display:inline-block; font-size:11px; color:var(--sub); margin-top:10px; }
+
+  /* 资讯 */
+  .news { display: grid; grid-template-columns: repeat(auto-fill,minmax(280px,1fr)); gap: 14px; }
+  .news-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px; transition: .2s; cursor: pointer; }
+  .news-card:hover { transform: translateY(-3px); border-color: var(--cyan); }
+  .news-card .tag { font-size: 11px; padding: 2px 8px; border-radius: 4px;
+    background: #7c4dff22; color: #b79cff; }
+  .news-card h4 { font-size: 15px; margin: 10px 0 6px; }
+  .news-card p { font-size: 13px; color: var(--sub); }
+  .news-card span { font-size: 12px; color: #6a7690; }
+
+  footer { text-align: center; padding: 28px; color: #6a7690; font-size: 12px;
+    border-top: 1px solid var(--line); }
+  footer b { color: var(--cyan); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">PRO<span style="-webkit-text-fill-color:#e8eef7">LEAGUE</span><small>电竞职业高手榜</small></div>
+  <nav>
+    <a href="#rank">选手榜</a>
+    <a href="#team">战队排名</a>
+    <a href="#match">赛程</a>
+    <a href="#news">转会资讯</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <div class="badge">2026 SEASON · 实时数据</div>
+  <h1>见证 <span class="hl">职业高手</span> 的巅峰</h1>
+  <p>汇聚英雄联盟、CS2、王者荣耀等各大赛事的职业选手排行、战队世界排名、赛程赛果与转会动态。</p>
+</div>
+
+<!-- 选手排行榜 -->
+<section id="rank">
+  <div class="sec-title">🏆 职业选手排行榜</div>
+  <div class="sec-sub">数据参考 2026 LPL 常规赛 MVP 积分 / 全球评分</div>
+  <div class="tabs" id="rankTabs">
+    <div class="tab active" data-b="lpl">LPL 英雄联盟</div>
+    <div class="tab" data-b="world">全球 LoL TOP10</div>
+  </div>
+
+  <div class="board active" id="lpl">
+    <div class="row"><div class="rank g1">1</div><div><div class="pname">Knight <span class="pos">中单</span></div><div class="pmeta">Bilibili Gaming · BLG</div></div><div class="score">328.2 <small>MVP分</small></div></div>
+    <div class="row"><div class="rank g2">2</div><div><div class="pname">Tarzan <span class="pos">打野</span></div><div class="pmeta">Anyone's Legend · AL</div></div><div class="score">275.4 <small>MVP分</small></div></div>
+    <div class="row"><div class="rank g3">3</div><div><div class="pname">Viper <span class="pos">下路</span></div><div class="pmeta">Bilibili Gaming · BLG</div></div><div class="score">168.6 <small>MVP分</small></div></div>
+    <div class="row"><div class="rank">4</div><div><div class="pname">HongQ <span class="pos">中单</span></div><div class="pmeta">—</div></div><div class="score">161.4 <small>MVP分</small></div></div>
+    <div class="row"><div class="rank">5</div><div><div class="pname">Xiaoxu <span class="pos">上单</span></div><div class="pmeta">JD Gaming · JDG</div></div><div class="score">158.4 <small>MVP分</small></div></div>
+    <div class="row"><div class="rank">6</div><div><div class="pname">JunJia <span class="pos">打野</span></div><div class="pmeta">—</div></div><div class="score">150.6 <small>MVP分</small></div></div>
+    <div class="row"><div class="rank">7</div><div><div class="pname">Xun <span class="pos">打野</span></div><div class="pmeta">Bilibili Gaming · BLG</div></div><div class="score">142.8 <small>MVP分</small></div></div>
+    <div class="row"><div class="rank">8</div><div><div class="pname">Wei <span class="pos">打野</span></div><div class="pmeta">Invictus Gaming · IG</div></div><div class="score">142.2 <small>MVP分</small></div></div>
+  </div>
+
+  <div class="board" id="world">
+    <div class="row"><div class="rank g1">1</div><div><div class="pname">Kiin <span class="pos">上单</span></div><div class="pmeta">Gen.G · LCK</div></div><div class="score">#1 <small>全球</small></div></div>
+    <div class="row"><div class="rank g2">2</div><div><div class="pname">Ruler <span class="pos">下路</span></div><div class="pmeta">Gen.G · LCK</div></div><div class="score">#2 <small>全球</small></div></div>
+    <div class="row"><div class="rank g3">3</div><div><div class="pname">Knight <span class="pos">中单</span></div><div class="pmeta">Bilibili Gaming · LPL</div></div><div class="score">#3 <small>全球</small></div></div>
+    <div class="row"><div class="rank">4</div><div><div class="pname">Ruler <span class="pos">下路</span></div><div class="pmeta">JD Gaming · LPL</div></div><div class="score">#4 <small>全球</small></div></div>
+    <div class="row"><div class="rank">5</div><div><div class="pname">Viper <span class="pos">下路</span></div><div class="pmeta">Hanwha Life · LCK</div></div><div class="score">#5 <small>全球</small></div></div>
+    <div class="row"><div class="rank">6</div><div><div class="pname">Caps <span class="pos">中单</span></div><div class="pmeta">G2 Esports · LEC</div></div><div class="score">#6 <small>全球</small></div></div>
+    <div class="row"><div class="rank">7</div><div><div class="pname">Bin <span class="pos">上单</span></div><div class="pmeta">Bilibili Gaming · LPL</div></div><div class="score">#7 <small>全球</small></div></div>
+    <div class="row"><div class="rank">8</div><div><div class="pname">369 <span class="pos">上单</span></div><div class="pmeta">Top Esports · LPL</div></div><div class="score">#8 <small>全球</small></div></div>
+  </div>
+</section>
+
+<!-- 战队世界排名 -->
+<section id="team">
+  <div class="sec-title">🌍 CS2 战队世界排名</div>
+  <div class="sec-sub">HLTV 世界排名 · 2026 年 11 月更新</div>
+  <div class="board active">
+    <div class="row"><div class="rank g1">1</div><div><div class="pname">FURIA</div><div class="pmeta">FalleN · yuurih · YEKINDAR · KSCERATO · molodoy</div></div><div class="score">985 <small>HLTV</small></div></div>
+    <div class="row"><div class="rank g2">2</div><div><div class="pname">MOUZ</div><div class="pmeta">torzsi · Spinx · xertioN · PR · xelex</div></div><div class="score">845 <small>HLTV</small></div></div>
+    <div class="row"><div class="rank g3">3</div><div><div class="pname">Team Spirit</div><div class="pmeta">sh1ro · magixx · tN1R · zont1x · donk</div></div><div class="score">720 <small>HLTV</small></div></div>
+    <div class="row"><div class="rank">4</div><div><div class="pname">Vitality</div><div class="pmeta">apEX · ropz · ZywOo · flameZ · mezii</div></div><div class="score">671 <small>HLTV</small></div></div>
+    <div class="row"><div class="rank">5</div><div><div class="pname">Falcons</div><div class="pmeta">karrigan · NiKo · TeSeS · m0NESY · kyousuke</div></div><div class="score">457 <small>HLTV</small></div></div>
+    <div class="row"><div class="rank">6</div><div><div class="pname">Aurora</div><div class="pmeta">XANTARES · woxic · Jimpphat · kyxsan · Wicadia</div></div><div class="score">437 <small>HLTV</small></div></div>
+    <div class="row"><div class="rank">7</div><div><div class="pname">BETBOOM</div><div class="pmeta">Boombl4 · zorte · S1ren · d1Ledez · Magnojez</div></div><div class="score">381 <small>HLTV</small></div></div>
+    <div class="row"><div class="rank">8</div><div><div class="pname">Natus Vincere</div><div class="pmeta">Aleksib · iM · b1t · w0nderful · makazze</div></div><div class="score">342 <small>HLTV</small></div></div>
+  </div>
+</section>
+
+<!-- 赛程 -->
+<section id="match">
+  <div class="sec-title">📅 赛事赛程赛果</div>
+  <div class="sec-sub">2026 KPL 年度总决赛 · 王者荣耀</div>
+  <div class="matches">
+    <div class="match">
+      <div class="date">2026/10/11 周日 17:00 · 广州</div>
+      <div class="vs"><b>广州TTG</b><span class="sc">2 : 3</span><b>上海EDG.M</b></div>
+      <span class="done">● 已结束</span>
+    </div>
+    <div class="match">
+      <div class="date">2026/10/11 周日 20:00 · 广州</div>
+      <div class="vs"><b>成都AG超玩会</b><span class="sc">3 : 2</span><b>长沙TES.A</b></div>
+      <span class="done">● 已结束</span>
+    </div>
+    <div class="match">
+      <div class="date">2026/10/15 周四 20:00 · 广州</div>
+      <div class="vs"><b>重庆狼队</b><span class="sc">1 : 3</span><b>杭州LGD.NBW</b></div>
+      <span class="done">● 已结束</span>
+    </div>
+    <div class="match">
+      <div class="date">2026/10/16 周五 17:00 · 广州</div>
+      <div class="vs"><b>广州TTG</b><span class="sc">1 : 1</span><b>长沙TES.A</b></div>
+      <span class="live">● 进行中 直播</span>
+    </div>
+    <div class="match">
+      <div class="date">2026/10/18 周日 20:00 · 广州</div>
+      <div class="vs"><b>北京JDG</b><span class="sc">- : -</span><b>长沙TES.A</b></div>
+      <span class="done">○ 未开始</span>
+    </div>
+    <div class="match">
+      <div class="date">2026/11/14 周六 17:30 · 成都</div>
+      <div class="vs"><b>总决赛</b><span class="sc">BO7</span><b>巅峰对决</b></div>
+      <span class="done">○ 待定</span>
+    </div>
+  </div>
+</section>
+
+<!-- 转会资讯 -->
+<section id="news">
+  <div class="sec-title">📰 转会 · 电竞资讯</div>
+  <div class="sec-sub">2026 休赛期最新动态</div>
+  <div class="news">
+    <div class="news-card">
+      <span class="tag">转会</span>
+      <h4>Viper 拒绝 BLG 续约，加盟 DRX 重返 LCK</h4>
+      <p>2026 全球总决赛冠军、自由市场最大牌选手朴到贤结束 LPL 征程，签约 DRX，合同 1 年。</p>
+      <span>2026-11-27 · 新浪电竞</span>
+    </div>
+    <div class="news-card">
+      <span class="tag">转会</span>
+      <h4>LEC 大地震：休赛期 33 人换队，G2 只留 Caps 与 Hans</h4>
+      <p>10 支队伍首发阵容近三分之二易主，上单教父 BrokenBlade 转投 Movistar KOI。</p>
+      <span>2026-11-25 · 直播吧</span>
+    </div>
+    <div class="news-card">
+      <span class="tag">转会</span>
+      <h4>SkewMond 离开 G2，正式加盟 Karmine Corp</h4>
+      <p>四届 LEC 冠军、法国打野 SkewMond 锁定 KC 首发阵容，出战 2027 LEC 赛季。</p>
+      <span>2026-11-23 · Pro-Gamer</span>
+    </div>
+    <div class="news-card">
+      <span class="tag">转会</span>
+      <h4>All Gamers 签下 Jinggg 与 Spring</h4>
+      <p>前 Paper Rex 四冠明星 Jinggg 联手 Wolves 黑马 Spring，出征 VCT China Kickoff。</p>
+      <span>2026-11-28 · 17173</span>
+    </div>
+    <div class="news-card">
+      <span class="tag">荣誉</span>
+      <h4>LPL 第三赛段 MVP：BLG.Knight 压倒性当选</h4>
+      <p>Knight 获 141 分，Tarzan 96 分第二、Xun 31 分第三；BLG 三人入选最佳阵容。</p>
+      <span>2026-09-02 · 英雄联盟赛事</span>
+    </div>
+    <div class="news-card">
+      <span class="tag">排名</span>
+      <h4>HLTV 世界排名：FURIA 登顶，FlyQuest 狂升 33 位</h4>
+      <p>受新加坡 Major 影响，FURIA 破 1000 分登顶，Spirit 重返前三，Vitality 跌至第四。</p>
+      <span>2026-12-01 · 5EPlay</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 <b>PRO LEAGUE</b> 电竞职业高手榜 · 本站为演示原型，数据来源于公开赛事报道，可自由改造扩展
+</footer>
+
+<script>
+  // 排行榜标签切换
+  document.querySelectorAll('#rankTabs .tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('#rankTabs .tab').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('#rank .board').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById(t.dataset.b).classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
